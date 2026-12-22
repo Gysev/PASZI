@@ -1,0 +1,48 @@
+name: Playwright
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - name: Versions and test list
+        run: |
+          node --version
+          npm --version
+          npx playwright --version
+          npx playwright test --project=chromium --list > tests-list.txt
+          cat tests-list.txt
+          for id in T01 T02 T03 T04 T05 T06; do
+            grep -q "$id " tests-list.txt || exit 1
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tests-list
+          path: tests-list.txt
+          retention-days: 7
+  e2e:
+    needs: collect
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
+    concurrency:
+      group: store
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - name: Playwright
+        run: npx playwright test --project=chromium --reporter=list
+        env:
+          STUDENT_NAME: ${{ secrets.STUDENT_NAME }}
+          STUDENT_GROUP: ${{ secrets.STUDENT_GROUP }}
+          LAB5_RESET: 'YES'

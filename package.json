@@ -1,5 +1,5 @@
 {
-  "name": "testing-lab5",
+  "name": "testing-lab6",
   "private": true,
   "scripts": {
     "test": "playwright test"
