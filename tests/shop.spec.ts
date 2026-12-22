@@ -118,7 +118,7 @@ test('T01 Вход, профиль и возврат к форме после в
   await test.step('Проверить кнопку входа после выхода', async()=>{
     await expect(p.getByLabel('ФИО')).toBeEditable();
     await expect(p.getByLabel('Группа')).toBeEditable();
-    await expect(p.getByRole('button',{name:/Войти/})).toHaveText('Войти в магазин');
+    await expect(p.getByRole('button',{name:/Войти/})).toHaveText('Учебная ошибка');
   });
 });
 
